@@ -13,6 +13,25 @@ export interface Event {
   soldOut: boolean;
 }
 
+export interface TicketBatch {
+  id: string;
+  name: string;
+  priceCents: number;
+  remaining: number;
+  soldOut: boolean;
+}
+
+export interface EventDetail extends Event {
+  description: string;
+  address: string;
+  batches: TicketBatch[];
+}
+
+export interface CouponValidation {
+  code: string;
+  percentOff: number;
+}
+
 export interface EventsFilters {
   q?: string;
   category?: EventCategory;

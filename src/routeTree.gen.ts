@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicRouteImport } from './routes/_public'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
+import { Route as PublicLoginRouteImport } from './routes/_public/login'
 import { Route as PublicEventsSlugRouteImport } from './routes/_public/events/$slug'
 
 const PublicRoute = PublicRouteImport.update({
@@ -22,6 +23,11 @@ const PublicIndexRoute = PublicIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PublicRoute,
 } as any)
+const PublicLoginRoute = PublicLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => PublicRoute,
+} as any)
 const PublicEventsSlugRoute = PublicEventsSlugRouteImport.update({
   id: '/events/$slug',
   path: '/events/$slug',
@@ -30,24 +36,32 @@ const PublicEventsSlugRoute = PublicEventsSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
+  '/login': typeof PublicLoginRoute
   '/events/$slug': typeof PublicEventsSlugRoute
 }
 export interface FileRoutesByTo {
+  '/login': typeof PublicLoginRoute
   '/': typeof PublicIndexRoute
   '/events/$slug': typeof PublicEventsSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_public': typeof PublicRouteWithChildren
+  '/_public/login': typeof PublicLoginRoute
   '/_public/': typeof PublicIndexRoute
   '/_public/events/$slug': typeof PublicEventsSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/events/$slug'
+  fullPaths: '/' | '/login' | '/events/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/events/$slug'
-  id: '__root__' | '/_public' | '/_public/' | '/_public/events/$slug'
+  to: '/login' | '/' | '/events/$slug'
+  id:
+    | '__root__'
+    | '/_public'
+    | '/_public/login'
+    | '/_public/'
+    | '/_public/events/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -70,6 +84,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicIndexRouteImport
       parentRoute: typeof PublicRoute
     }
+    '/_public/login': {
+      id: '/_public/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof PublicLoginRouteImport
+      parentRoute: typeof PublicRoute
+    }
     '/_public/events/$slug': {
       id: '/_public/events/$slug'
       path: '/events/$slug'
@@ -81,11 +102,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface PublicRouteChildren {
+  PublicLoginRoute: typeof PublicLoginRoute
   PublicIndexRoute: typeof PublicIndexRoute
   PublicEventsSlugRoute: typeof PublicEventsSlugRoute
 }
 
 const PublicRouteChildren: PublicRouteChildren = {
+  PublicLoginRoute: PublicLoginRoute,
   PublicIndexRoute: PublicIndexRoute,
   PublicEventsSlugRoute: PublicEventsSlugRoute,
 }

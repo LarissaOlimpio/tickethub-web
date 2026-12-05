@@ -1,5 +1,6 @@
-import type { EventsFilters, EventsPage } from "./types";
+import type { EventDetail, EventsFilters, EventsPage } from "./types";
 import { events } from "../mocks/events";
+import { eventDetails } from "../mocks/event-details";
 
 const PAGE_SIZE = 8;
 const normalize = (value: string) =>
@@ -46,4 +47,11 @@ export async function getEventCities(): Promise<string[]> {
   return [...new Set(events.map((event) => event.city))].toSorted((a, b) =>
     a.localeCompare(b, "pt-BR"),
   );
+}
+
+export async function getEventBySlug(
+  slug: string,
+): Promise<EventDetail | null> {
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  return eventDetails.find((event) => event.slug === slug) ?? null;
 }

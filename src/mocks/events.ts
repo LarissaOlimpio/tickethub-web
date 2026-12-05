@@ -66,12 +66,12 @@ export const events: Event[] = [
   {
     id: "6",
     slug: "dev-summit-brasil",
-    title: "Dev Summit Brasil",
+    title: "DevConf Brasil 2027",
     category: "technology",
-    city: "Florianópolis",
-    venue: "CentroSul",
-    startsAt: future(30, 8),
-    minPriceCents: 32000,
+    city: "São Paulo",
+    venue: "Centro de Convenções Frei Caneca",
+    startsAt: "2027-03-18T08:00:00.000Z",
+    minPriceCents: 12000,
     soldOut: false,
   },
   {
