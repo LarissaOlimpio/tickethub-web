@@ -1,0 +1,10 @@
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { AuthLayout } from "@/components/layout/AuthLayout";
+import { getSession } from "@/features/auth/lib/sessionStore";
+
+export const Route = createFileRoute("/_auth")({
+  beforeLoad: () => {
+    if (getSession()) throw redirect({ to: "/" });
+  },
+  component: AuthLayout,
+});

@@ -1,6 +1,8 @@
-export type SessionRole = "CUSTOMER" | "ORGANIZER" | "ADMIN";
-
-export interface Session {
-  name: string;
-  role: SessionRole;
-}
+export type {
+  ForgotPasswordInput,
+  LoginInput,
+  Role,
+  Session,
+  SignupInput,
+} from "./schemas";
+export type { Role as SessionRole } from "./schemas";

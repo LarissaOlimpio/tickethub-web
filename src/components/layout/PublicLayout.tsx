@@ -1,9 +1,10 @@
 import { Link, Outlet } from "@tanstack/react-router";
 import { Ticket } from "lucide-react";
-import { useSession } from "@/features/auth/hooks/useSession";
+import { useLogout, useSession } from "@/features/auth/hooks/useSession";
 
 export function PublicLayout() {
   const session = useSession();
+  const logout = useLogout();
   const firstName = session?.name.trim().split(/\s+/)[0];
   return (
     <>
@@ -28,9 +29,18 @@ export function PublicLayout() {
               Eventos
             </Link>
             {session ? (
-              <p className="hidden text-sm text-slate-700 sm:block">
-                Olá, <span className="font-semibold">{firstName}</span>
-              </p>
+              <div className="flex items-center gap-3 text-sm text-slate-700">
+                <p>
+                  Olá, <span className="font-semibold">{firstName}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-700 hover:border-violet-400 hover:text-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+                >
+                  Sair
+                </button>
+              </div>
             ) : (
               <Link
                 to="/login"
