@@ -27,6 +27,9 @@ React + TypeScript (Vite, strict mode), TanStack Router (file-based routing), Ta
 - Data access: components never import from `src/mocks`. They use TanStack Query hooks in `src/features/<area>/hooks`, which call async functions in `src/api`. Those functions return Promises with ~300 ms artificial delay and read from `src/mocks`. Swapping mocks for the real API later must only touch `src/api`.
 - Types shared across the app live in `src/api/types.ts`. Money is an integer number of cents. Dates are ISO strings.
 - Filters, search and sorting state live in the URL via typed search params (`validateSearch`, no extra library). Invalid values fall back to defaults.
+- Auth is mocked (src/api/auth.ts + a localStorage session). It is for development only and must never be treated as real security; the real implementation will use httpOnly cookies issued by the back-end.
+- Zod is the single way to validate untrusted data: form input, URL search params and anything read from localStorage. Define schemas next to the feature (e.g. src/features/auth/schemas.ts) and derive types with z.infer instead of writing them twice. Error messages inside schemas are in Brazilian Portuguese.
+- All forms use React Hook Form with zodResolver (from @hookform/resolvers/zod), mode "onTouched". Do not install any other dependency.
 
 ## Routes (owned by me)
 
