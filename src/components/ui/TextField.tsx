@@ -10,7 +10,7 @@ interface TextFieldProps extends Omit<
   registration: UseFormRegisterReturn;
   error?: string;
   helperText?: string;
-  type?: "text" | "email";
+  type?: "text" | "email" | "number" | "datetime-local";
 }
 
 export function TextField({

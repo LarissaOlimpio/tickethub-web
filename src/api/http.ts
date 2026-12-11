@@ -98,3 +98,19 @@ export function apiPost<T>(
 ): Promise<T | void> {
   return request("POST", path, schema, body, options);
 }
+export function apiPut<T>(
+  path: string,
+  body: unknown,
+  schema: z.ZodType<T>,
+  options: Options = {},
+): Promise<T | void> {
+  return request("PUT", path, schema, body, options);
+}
+export function apiPatch<T>(
+  path: string,
+  body: unknown,
+  schema: z.ZodType<T>,
+  options: Options = {},
+): Promise<T | void> {
+  return request("PATCH", path, schema, body, options);
+}
