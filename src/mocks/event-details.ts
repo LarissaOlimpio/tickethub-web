@@ -124,15 +124,23 @@ export const eventDetails: EventDetail[] = events.map((event, index) => {
       ? {
           title: "DevConf Brasil 2027",
           city: "São Paulo",
-          venue: "Centro de Convenções Frei Caneca",
+          venueName: "Centro de Convenções Frei Caneca",
           minPriceCents: 12000,
         }
       : {}),
     description:
       descriptions[event.slug] ??
       "Um evento para viver novas experiências e conhecer pessoas. Aproveite uma programação especial preparada com muito carinho.",
-    address:
-      addresses[event.slug] ?? `${event.venue}, s/n — ${event.city} — Brasil`,
+    address: event.remote
+      ? null
+      : {
+          venueName: event.venueName ?? "Local do evento",
+          addressLine: addresses[event.slug] ?? `${event.venueName}, s/n`,
+          city: event.city ?? "",
+          uf: "SP",
+        },
+    remote: event.remote,
+    status: "UPCOMING",
     minPriceCents:
       soldOut && !isDevConf
         ? price

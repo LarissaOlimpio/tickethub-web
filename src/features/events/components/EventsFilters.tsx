@@ -3,13 +3,14 @@ import type {
   EventOrder,
   EventsFilters as Filters,
 } from "@/api/types";
+import { categoryLabels } from "../lib/categories";
 
 const categories: { value: EventCategory | undefined; label: string }[] = [
   { value: undefined, label: "Todos" },
-  { value: "music", label: "Música" },
-  { value: "technology", label: "Tecnologia" },
-  { value: "party", label: "Festas" },
-  { value: "food", label: "Gastronomia" },
+  { value: "MUSIC", label: categoryLabels.MUSIC },
+  { value: "TECHNOLOGY", label: categoryLabels.TECHNOLOGY },
+  { value: "PARTY", label: categoryLabels.PARTY },
+  { value: "FOOD", label: categoryLabels.FOOD },
 ];
 
 export function EventsFilters({

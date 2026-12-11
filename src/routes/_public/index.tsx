@@ -1,23 +1,19 @@
+import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
-import type { EventCategory, EventOrder, EventsFilters } from "@/api/types";
+import type { EventsFilters } from "@/api/types";
 import { EventsCatalog } from "@/features/events/components/EventsCatalog";
 
-const categories: EventCategory[] = ["music", "technology", "party", "food"];
-const orders: EventOrder[] = ["date", "price_asc", "price_desc"];
+const categorySchema = z.enum(["MUSIC", "TECHNOLOGY", "PARTY", "FOOD"]);
+const orderSchema = z.enum(["date", "price_asc", "price_desc"]);
 
 function validateSearch(search: Record<string, unknown>): EventsFilters {
   const q = typeof search.q === "string" ? search.q : undefined;
-  const category =
-    typeof search.category === "string" &&
-    categories.includes(search.category as EventCategory)
-      ? (search.category as EventCategory)
-      : undefined;
+  const category = categorySchema.safeParse(search.category).success
+    ? categorySchema.parse(search.category)
+    : undefined;
   const city = typeof search.city === "string" ? search.city : undefined;
-  const order =
-    typeof search.order === "string" &&
-    orders.includes(search.order as EventOrder)
-      ? (search.order as EventOrder)
-      : "date";
+  const parsedOrder = orderSchema.safeParse(search.order);
+  const order = parsedOrder.success ? parsedOrder.data : "date";
   return { q, category, city, order };
 }
 

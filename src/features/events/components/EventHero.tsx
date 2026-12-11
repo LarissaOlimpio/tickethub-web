@@ -1,5 +1,6 @@
 import { CalendarDays, MapPin } from "lucide-react";
 import type { EventDetail } from "@/api/types";
+import { categoryLabels } from "../lib/categories";
 
 const dateFormat = new Intl.DateTimeFormat("pt-BR", {
   weekday: "long",
@@ -10,21 +11,14 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", {
   minute: "2-digit",
 });
 const gradients: Record<EventDetail["category"], string> = {
-  music: "from-violet-700 via-fuchsia-500 to-rose-400",
-  technology: "from-sky-800 via-cyan-600 to-teal-300",
-  party: "from-orange-500 via-pink-500 to-purple-600",
-  food: "from-amber-500 via-orange-400 to-rose-300",
+  MUSIC: "from-violet-700 via-fuchsia-500 to-rose-400",
+  TECHNOLOGY: "from-sky-800 via-cyan-600 to-teal-300",
+  PARTY: "from-orange-500 via-pink-500 to-purple-600",
+  FOOD: "from-amber-500 via-orange-400 to-rose-300",
 };
 
 export function EventHero({ event }: { event: EventDetail }) {
-  const category =
-    event.category === "music"
-      ? "Música"
-      : event.category === "technology"
-        ? "Tecnologia"
-        : event.category === "party"
-          ? "Festas"
-          : "Gastronomia";
+  const category = categoryLabels[event.category];
   return (
     <>
       <div
@@ -48,7 +42,9 @@ export function EventHero({ event }: { event: EventDetail }) {
           </p>
           <p className="flex items-center gap-2">
             <MapPin aria-hidden="true" size={18} />
-            {event.venue} · {event.city}
+            {event.address
+              ? `${event.address.venueName} · ${event.address.city}`
+              : "Evento online"}
           </p>
         </div>
       </div>

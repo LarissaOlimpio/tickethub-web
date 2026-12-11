@@ -30,6 +30,7 @@ React + TypeScript (Vite, strict mode), TanStack Router (file-based routing), Ta
 - Auth is mocked (src/api/auth.ts + a localStorage session). It is for development only and must never be treated as real security; the real implementation will use httpOnly cookies issued by the back-end.
 - Zod is the single way to validate untrusted data: form input, URL search params and anything read from localStorage. Define schemas next to the feature (e.g. src/features/auth/schemas.ts) and derive types with z.infer instead of writing them twice. Error messages inside schemas are in Brazilian Portuguese.
 - All forms use React Hook Form with zodResolver (from @hookform/resolvers/zod), mode "onTouched". Do not install any other dependency.
+- src/api exposes one facade per module (e.g. events.ts). A module may have an HTTP implementation (_.http.ts) and a mock one (_.mock.ts), selected by VITE_USE_MOCKS; modules without an HTTP implementation always use mocks. HTTP responses are parsed with Zod schemas (src/api/schemas.ts). Money from the API is integer cents. Categories and roles are uppercase enums (MUSIC, CUSTOMER...).
 
 ## Routes (owned by me)
 

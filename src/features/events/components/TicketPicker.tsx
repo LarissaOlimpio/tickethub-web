@@ -8,7 +8,13 @@ import { CouponField } from "./CouponField";
 import { OrderSummary } from "./OrderSummary";
 import { QuantityStepper } from "./QuantityStepper";
 
-export function TicketPicker({ event }: { event: EventDetail }) {
+export function TicketPicker({
+  event,
+  disabled = false,
+}: {
+  event: EventDetail;
+  disabled?: boolean;
+}) {
   const session = useSession();
   const availableBatches = event.batches.filter((batch) => !batch.soldOut);
   const [selectedBatch, setSelectedBatch] = useState<TicketBatch | null>(
@@ -20,7 +26,7 @@ export function TicketPicker({ event }: { event: EventDetail }) {
   const couponMutation = useValidateCoupon();
   const couponError =
     couponMutation.error instanceof Error ? couponMutation.error.message : null;
-  const soldOut = event.soldOut || availableBatches.length === 0;
+  const soldOut = disabled || event.soldOut || availableBatches.length === 0;
   const maxQuantity = selectedBatch ? Math.min(selectedBatch.remaining, 6) : 1;
   const changeBatch = (batch: TicketBatch) => {
     setSelectedBatch(batch);

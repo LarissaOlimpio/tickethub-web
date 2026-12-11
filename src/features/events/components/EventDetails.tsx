@@ -49,24 +49,43 @@ export function EventDetails({ slug }: { slug: string }) {
             {event.description}
           </p>
         </section>
+        {event.status === "FINISHED" && (
+          <p
+            role="status"
+            className="mt-6 rounded-xl bg-amber-100 p-4 font-semibold text-amber-900"
+          >
+            Evento encerrado
+          </p>
+        )}
         <section className="mt-9 border-t border-slate-200 pt-7">
           <h2 className="text-xl font-bold text-slate-950">Local</h2>
-          <p className="mt-4 flex items-start gap-3 text-slate-700">
-            <MapPin
-              aria-hidden="true"
-              className="mt-0.5 shrink-0 text-violet-700"
-              size={20}
-            />
-            <span>
-              <span className="block font-semibold text-slate-900">
-                {event.venue}
+          {event.address ? (
+            <p className="mt-4 flex items-start gap-3 text-slate-700">
+              <MapPin
+                aria-hidden="true"
+                className="mt-0.5 shrink-0 text-violet-700"
+                size={20}
+              />
+              <span>
+                <span className="block font-semibold text-slate-900">
+                  {event.address.venueName}
+                </span>
+                <span className="mt-1 block">
+                  {event.address.addressLine} ? {event.address.city} ?{" "}
+                  {event.address.uf}
+                </span>
               </span>
-              <span className="mt-1 block">{event.address}</span>
-            </span>
-          </p>
+            </p>
+          ) : (
+            <p className="mt-4 text-slate-700">Evento online</p>
+          )}
         </section>
       </article>
-      <TicketPicker key={event.slug} event={event} />
+      <TicketPicker
+        key={event.slug}
+        event={event}
+        disabled={event.status === "FINISHED"}
+      />
     </main>
   );
 }

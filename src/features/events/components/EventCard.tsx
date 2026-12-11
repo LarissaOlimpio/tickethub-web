@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, MapPin } from "lucide-react";
 import type { Event } from "@/api/types";
+import { categoryLabels } from "../lib/categories";
 
 const currency = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -12,10 +13,10 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", {
   year: "numeric",
 });
 const gradients: Record<Event["category"], string> = {
-  music: "from-violet-600 via-fuchsia-500 to-rose-400",
-  technology: "from-sky-700 via-cyan-500 to-teal-300",
-  party: "from-orange-500 via-pink-500 to-purple-600",
-  food: "from-amber-500 via-orange-400 to-rose-300",
+  MUSIC: "from-violet-600 via-fuchsia-500 to-rose-400",
+  TECHNOLOGY: "from-sky-700 via-cyan-500 to-teal-300",
+  PARTY: "from-orange-500 via-pink-500 to-purple-600",
+  FOOD: "from-amber-500 via-orange-400 to-rose-300",
 };
 
 export function EventCard({ event }: { event: Event }) {
@@ -42,13 +43,7 @@ export function EventCard({ event }: { event: Event }) {
           </span>
         )}
         <span className="relative rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-          {event.category === "music"
-            ? "Música"
-            : event.category === "technology"
-              ? "Tecnologia"
-              : event.category === "party"
-                ? "Festas"
-                : "Gastronomia"}
+          {categoryLabels[event.category]}
         </span>
       </div>
       <div className="space-y-3 p-5">
@@ -61,7 +56,9 @@ export function EventCard({ event }: { event: Event }) {
         </h2>
         <p className="flex items-center gap-2 text-sm text-slate-600">
           <MapPin aria-hidden="true" size={16} />
-          {event.venue} · {event.city}
+          {event.city === null
+            ? "Online"
+            : `${event.venueName ?? "Local a confirmar"} ? ${event.city}`}
         </p>
         <p className="pt-1 text-sm text-slate-600">
           a partir de{" "}

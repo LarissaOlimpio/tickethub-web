@@ -35,7 +35,7 @@ export function EventsCatalog() {
     () => eventsQuery.data?.pages.flatMap((page) => page.items) ?? [],
     [eventsQuery.data],
   );
-  const total = eventsQuery.data?.pages[0]?.total ?? 0;
+  const total = eventsQuery.data?.pages[0]?.totalElements ?? 0;
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = eventsQuery;
   const loadNext = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
