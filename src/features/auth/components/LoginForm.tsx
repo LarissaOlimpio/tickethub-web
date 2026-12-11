@@ -7,6 +7,7 @@ import { TextField } from "@/components/ui/TextField";
 import { PasswordField } from "@/components/ui/PasswordField";
 import { loginSchema } from "../schemas";
 import { useLogin } from "../hooks/useLogin";
+import { hasAnyRole } from "@/lib/roles";
 
 export function LoginForm() {
   const { redirect } = useSearch({ from: "/_auth/login" });
@@ -24,9 +25,14 @@ export function LoginForm() {
   const onSubmit = (values: z.output<typeof loginSchema>) => {
     if (mutation.isPending) return;
     mutation.mutate(values, {
-      onSuccess: () => {
+      onSuccess: (session) => {
         if (redirect) router.history.push(redirect);
-        else void router.navigate({ to: "/" });
+        else
+          void router.navigate({
+            to: hasAnyRole(session.user, ["ORGANIZER", "ADMIN"])
+              ? "/org/events"
+              : "/",
+          });
       },
     });
   };

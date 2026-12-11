@@ -1,6 +1,7 @@
 import { Link, Outlet } from "@tanstack/react-router";
 import { Ticket } from "lucide-react";
 import { useLogout, useSession } from "@/features/auth/hooks/useSession";
+import { hasAnyRole } from "@/lib/roles";
 
 export function PublicLayout() {
   const session = useSession();
@@ -33,6 +34,14 @@ export function PublicLayout() {
                 <p>
                   Olá, <span className="font-semibold">{firstName}</span>
                 </p>
+                {hasAnyRole(session, ["ORGANIZER", "ADMIN"]) && (
+                  <Link
+                    to="/org"
+                    className="font-semibold text-violet-700 hover:text-violet-900"
+                  >
+                    Painel
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={logout}

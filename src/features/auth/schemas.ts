@@ -32,6 +32,7 @@ export const sessionUserSchema = z.object({
   name: z.string(),
   email: z.email(),
   role: z.enum(["CUSTOMER", "ORGANIZER", "ADMIN"]),
+  organizationId: z.string().nullable().optional(),
 });
 export const authResponseSchema = z.object({
   token: z.string(),
