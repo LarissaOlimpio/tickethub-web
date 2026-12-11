@@ -1,75 +1,98 @@
-# React + TypeScript + Vite
+# TicketHub Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Front-end for **TicketHub**, a ticketing platform (portfolio project, mock data).
+Consumes the [events-api](../events-api) API (Spring Boot, `localhost:8080`).
 
-Currently, two official plugins are available:
+> Current status: public storefront, authentication, and organizer area (events and coupons list). See the [roadmap](#roadmap).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- React 19 + TypeScript (strict) + Vite
+- TanStack Router (file-based routing) and TanStack Query (server state)
+- React Hook Form + Zod (forms and validation)
+- Tailwind CSS 4 + lucide-react
+- pnpm · ESLint · no tests configured yet
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Getting Started
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+pnpm install
+pnpm dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+| Variable            | Purpose                                                                           |
+| ------------------- | --------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL` | API base URL (defaults to `/api`; Vite proxies `/api` to `http://localhost:8080`) |
+| `VITE_USE_MOCKS`    | `true` uses mocks for auth and public events; `false` uses the real API           |
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+The organizer area (`/org`) **always uses the real API**, so keep `VITE_USE_MOCKS=false` and the back-end running. Restart `pnpm dev` whenever you change `.env.local`.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Structure
 
 ```
+src/
+├── api/                 # HTTP clients and mocks (auth, events, coupons, org-coupons)
+├── components/
+│   ├── layout/          # PublicLayout, AuthLayout, OrgLayout
+│   └── ui/              # TextField, PasswordField
+├── features/
+│   ├── auth/            # login, sign up, forgot/reset password
+│   ├── events/          # storefront, event details, ticket selector
+│   └── org-events/      # organizer event list, coupon modal and form
+├── hooks/
+├── lib/                 # roles (guards), errors, helpers
+├── mocks/
+└── routes/              # _auth, _public, org (file-based routes)
+```
+
+## Routes
+
+| Path                                                       | Page                                          | Access           |
+| ---------------------------------------------------------- | --------------------------------------------- | ---------------- |
+| `/`                                                        | Storefront (search, filters, cards)           | Public           |
+| `/events/$slug`                                            | Event details, ticket batches, coupon         | Public           |
+| `/login`, `/signup`, `/forgot-password`, `/reset-password` | Authentication                                | Guests only      |
+| `/org`                                                     | Organizer layout (redirects to `/org/events`) | ORGANIZER, ADMIN |
+| `/org/events`                                              | Organization events, with coupons in a modal  | ORGANIZER, ADMIN |
+
+Route guards use `requireRole` (`src/lib/roles.ts`) inside `beforeLoad`. **True authorization is enforced on the back-end**; front-end guards only improve user experience.
+
+## Authentication
+
+- Roles: `CUSTOMER`, `ORGANIZER`, `ADMIN`. The user payload includes `organizationId` (null for customers and admins).
+- JWT stored in `localStorage` (`tickethub.session`), sent as `Authorization: Bearer`. A `401` response clears the session.
+- Pending decision: migrate to an `HttpOnly` cookie (to be documented in an ADR).
+
+## Organizer Area
+
+- **Events:** paginated table showing title, date, city, status (Draft/Published), and category.
+- **Coupons per event (modal):** list, create, edit, and activate/deactivate. Rules: code between 3 and 100 characters, discount from 1% to 100%, future expiration date, optional usage limit.
+- Organizers can only view and modify data belonging to their own organization (enforced by the back-end).
+
+Endpoints used: `GET /api/event`, `GET|POST /api/coupon/event/{eventId}`, `PUT /api/coupon/{id}`, `PATCH /api/coupon/{id}/active`.
+
+## Conventions
+
+- URLs, route paths, and file names in **English**; UI copy in **Portuguese (pt-BR)**.
+- Routes under `src/routes` are created manually; `routeTree.gen.ts` is auto-generated by the router plugin and must not be edited by hand.
+- Forms: React Hook Form + Zod (`mode: "onTouched"`), inputs using `TextField`/`PasswordField`.
+- Back-end errors follow `problem+json` and are handled in `src/lib/errors.ts`.
+
+## Roadmap
+
+Based on the project plan (back-end and front-end phases).
+
+- [x] Public storefront, event details by slug, login, sign up, and password reset
+- [x] Role-based route guards and organizer layout
+- [x] Organizer event list and coupon management modal
+- [ ] Create and edit events, including ticket batches and publish/unpublish actions
+- [ ] Organization registration, invite acceptance, and admin approval (`/admin`)
+- [ ] Customer area (`/conta`): checkout with coupon, timed reservation countdown, QR Code tickets
+- [ ] Testing (Vitest, Playwright), Storybook, and deployment
+
+## Known Caveats
+
+- Token stored in `localStorage` (XSS risk).
+- Coupon validation on the public event page is still mocked.
+- Verify whether the public event details page already consumes real ticket batches from the API (previously synthesized).
+- No automated tests or CI pipeline configured on the front-end yet.
