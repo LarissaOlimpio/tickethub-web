@@ -1,4 +1,23 @@
 import { z } from "zod";
+import { sessionUserSchema } from "@/features/auth/schemas";
+
+export const authResponseSchema = z.object({
+  token: z.string(),
+  expiresAt: z.iso.datetime(),
+  user: sessionUserSchema,
+});
+export const meSchema = sessionUserSchema;
+export const problemSchema = z
+  .object({
+    type: z.string().optional(),
+    title: z.string().optional(),
+    status: z.number().optional(),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    code: z.string().optional(),
+    errors: z.record(z.string(), z.string()).optional(),
+  })
+  .passthrough();
 
 export const eventCategorySchema = z.enum([
   "MUSIC",

@@ -5,6 +5,7 @@ import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 import { ApiError } from "./api/http";
 import "./index.css";
+import { AuthSessionSync } from "./features/auth/components/AuthSessionSync";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,6 +28,7 @@ declare module "@tanstack/react-router" {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
+      <AuthSessionSync />
       <RouterProvider router={router} />
     </QueryClientProvider>
   </StrictMode>,

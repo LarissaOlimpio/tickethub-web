@@ -27,10 +27,23 @@ export const signupSchema = z.object({
 
 export const forgotPasswordSchema = z.object({ email: emailSchema });
 
-export const sessionSchema = z.object({
+export const sessionUserSchema = z.object({
+  id: z.string(),
   name: z.string(),
   email: z.email(),
   role: z.enum(["CUSTOMER", "ORGANIZER", "ADMIN"]),
+});
+export const authResponseSchema = z.object({
+  token: z.string(),
+  expiresAt: z.iso.datetime(),
+  user: sessionUserSchema,
+});
+export const sessionSchema = authResponseSchema;
+export const resetPasswordSchema = z.object({
+  password: z
+    .string()
+    .min(8, "A senha deve ter pelo menos 8 caracteres")
+    .max(72, "A senha deve ter no máximo 72 caracteres"),
 });
 
 export const redirectSchema = z
@@ -51,5 +64,8 @@ export const authSearchSchema = z.object({
 export type LoginInput = z.infer<typeof loginSchema>;
 export type SignupInput = z.infer<typeof signupSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
-export type Session = z.infer<typeof sessionSchema>;
-export type Role = Session["role"];
+export type SessionUser = z.infer<typeof sessionUserSchema>;
+export type AuthResponse = z.infer<typeof authResponseSchema>;
+export type Session = AuthResponse;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type Role = SessionUser["role"];

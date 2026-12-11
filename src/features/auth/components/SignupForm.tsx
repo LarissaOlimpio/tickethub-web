@@ -7,6 +7,8 @@ import { TextField } from "@/components/ui/TextField";
 import { PasswordField } from "@/components/ui/PasswordField";
 import { signupSchema } from "../schemas";
 import { useRegister } from "../hooks/useRegister";
+import { ApiError } from "@/api/http";
+import { getErrorMessage } from "@/lib/errors";
 
 export function SignupForm() {
   const { redirect } = useSearch({ from: "/_auth/signup" });
@@ -28,6 +30,19 @@ export function SignupForm() {
         if (redirect) router.history.push(redirect);
         else void router.navigate({ to: "/" });
       },
+      onError: (error) => {
+        if (
+          error instanceof ApiError &&
+          error.code === "VALIDATION_ERROR" &&
+          error.fieldErrors
+        ) {
+          for (const field of ["name", "email", "password"] as const) {
+            if (error.fieldErrors[field]) {
+              form.setError(field, { message: "Valor inválido" });
+            }
+          }
+        }
+      },
     });
   };
   const preserveRedirect = redirect ? { redirect } : {};
@@ -48,8 +63,7 @@ export function SignupForm() {
             role="alert"
             className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800"
           >
-            {mutation.error.message ||
-              "Não foi possível criar sua conta. Tente novamente."}
+            {getErrorMessage(mutation.error)}
           </p>
         )}
         <TextField

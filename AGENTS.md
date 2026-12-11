@@ -31,6 +31,8 @@ React + TypeScript (Vite, strict mode), TanStack Router (file-based routing), Ta
 - Zod is the single way to validate untrusted data: form input, URL search params and anything read from localStorage. Define schemas next to the feature (e.g. src/features/auth/schemas.ts) and derive types with z.infer instead of writing them twice. Error messages inside schemas are in Brazilian Portuguese.
 - All forms use React Hook Form with zodResolver (from @hookform/resolvers/zod), mode "onTouched". Do not install any other dependency.
 - src/api exposes one facade per module (e.g. events.ts). A module may have an HTTP implementation (_.http.ts) and a mock one (_.mock.ts), selected by VITE_USE_MOCKS; modules without an HTTP implementation always use mocks. HTTP responses are parsed with Zod schemas (src/api/schemas.ts). Money from the API is integer cents. Categories and roles are uppercase enums (MUSIC, CUSTOMER...).
+- Auth token handling is isolated in src/features/auth/lib/sessionStore.ts and src/api/http.ts. The token is kept in localStorage as a TEMPORARY solution (it will be replaced by an httpOnly cookie issued by the back-end). Never read or write the token anywhere else and never log it.
+- API errors are RFC 7807 problem+json with a stable "code" field. User-facing messages are derived from the code, in Brazilian Portuguese; never show the back-end "detail" or "errors" text to users.
 
 ## Routes (owned by me)
 
