@@ -19,25 +19,36 @@ export function OrgEventsPage() {
   const query = useOrganizerEvents(page);
 
   return (
-    <main className="min-w-0 p-5 sm:p-8">
-      <h1 className="mb-6 text-2xl font-bold text-slate-950">Eventos</h1>
+    <main className="min-w-0">
+      <div className="mb-7">
+        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.14em] text-violet-700">
+          Painel do organizador
+        </p>
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-950">
+          Eventos
+        </h1>
+        <p className="mt-2 text-slate-600">
+          Acompanhe os eventos da sua organização.
+        </p>
+      </div>
       {query.isPending ? (
         <div
           aria-label="Carregando eventos"
-          className="space-y-3"
+          className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
           role="status"
         >
+          <div className="mb-4 h-12 animate-pulse rounded-lg bg-slate-100" />
           {Array.from({ length: 5 }, (_, index) => (
             <div
               key={index}
-              className="h-14 animate-pulse rounded-lg bg-slate-200"
+              className="my-3 h-14 animate-pulse rounded-lg bg-slate-100"
             />
           ))}
         </div>
       ) : query.isError ? (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-white p-6 text-red-800"
+          className="rounded-2xl border border-red-200 bg-white p-8 text-center text-red-800 shadow-sm"
         >
           <p>
             {query.error instanceof ApiError && query.error.status === 403
@@ -47,24 +58,24 @@ export function OrgEventsPage() {
           <button
             type="button"
             onClick={() => void query.refetch()}
-            className="mt-3 font-semibold underline"
+            className="mt-4 rounded-lg bg-violet-700 px-4 py-2 font-semibold text-white hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
           >
             Tentar novamente
           </button>
         </div>
       ) : query.data.content.length === 0 ? (
-        <p className="rounded-xl border border-slate-200 bg-white p-8 text-center text-slate-700">
+        <p className="rounded-2xl border border-slate-200 bg-white px-5 py-16 text-center text-slate-700 shadow-sm">
           Nenhum evento ainda
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="bg-slate-100 text-slate-700">
+              <thead className="bg-violet-50 text-slate-700">
                 <tr>
                   {["Título", "Data", "Cidade", "Status", "Categoria"].map(
                     (label) => (
-                      <th key={label} className="px-4 py-3 font-semibold">
+                      <th key={label} className="px-4 py-4 font-semibold">
                         {label}
                       </th>
                     ),
@@ -73,7 +84,10 @@ export function OrgEventsPage() {
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {query.data.content.map((event) => (
-                  <tr key={event.id}>
+                  <tr
+                    key={event.id}
+                    className="transition-colors hover:bg-slate-50"
+                  >
                     <td className="px-4 py-4 font-semibold text-slate-900">
                       {event.title}
                     </td>
@@ -85,7 +99,7 @@ export function OrgEventsPage() {
                     </td>
                     <td className="px-4 py-4">
                       <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${event.publicationStatus === "PUBLISHED" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-900"}`}
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${event.publicationStatus === "PUBLISHED" ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-700"}`}
                       >
                         {event.publicationStatus === "DRAFT"
                           ? "Rascunho"
@@ -100,12 +114,12 @@ export function OrgEventsPage() {
               </tbody>
             </table>
           </div>
-          <div className="mt-4 flex items-center justify-between">
+          <div className="mt-4 flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
             <button
               type="button"
               disabled={query.data.number <= 0}
               onClick={() => setPage(query.data.number - 1)}
-              className="rounded-lg border border-slate-300 px-4 py-2 font-semibold disabled:opacity-50"
+              className="rounded-lg border border-violet-700 px-4 py-2 font-semibold text-violet-800 hover:bg-violet-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Anterior
             </button>
@@ -117,7 +131,7 @@ export function OrgEventsPage() {
               type="button"
               disabled={query.data.number + 1 >= query.data.totalPages}
               onClick={() => setPage(query.data.number + 1)}
-              className="rounded-lg border border-slate-300 px-4 py-2 font-semibold disabled:opacity-50"
+              className="rounded-lg border border-violet-700 px-4 py-2 font-semibold text-violet-800 hover:bg-violet-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Próxima
             </button>
