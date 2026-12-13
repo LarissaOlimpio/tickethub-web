@@ -39,7 +39,7 @@ function readStoredSession(): AuthResponse | null {
 export function getSession(): SessionUser | null {
   return readStoredSession()?.user ?? null;
 }
-// Token storage is temporary until authentication uses an httpOnly cookie.
+// Token storage remains in localStorage until authentication moves to httpOnly cookies.
 export function getAccessToken(): string | null {
   return readStoredSession()?.token ?? null;
 }

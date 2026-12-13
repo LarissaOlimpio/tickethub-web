@@ -1,15 +1,20 @@
-import * as http from "./coupons.http";
-import * as mock from "./coupons.mock";
+import { ApiError, apiPost } from "./http";
+import { couponValidationSchema } from "./schemas";
 import type { CouponValidation } from "./types";
 
-export type ValidateCouponInput = { eventId: string; code: string };
+type ValidateCouponInput = { eventId: string; code: string };
 
-const useMocks = import.meta.env.VITE_USE_MOCKS === "true";
-
-export function validateCoupon({
+export async function validateCoupon({
   eventId,
   code,
 }: ValidateCouponInput): Promise<CouponValidation> {
-  const input = { eventId, code: code.trim() };
-  return useMocks ? mock.validateCoupon(input) : http.validateCoupon(input);
+  const result = await apiPost(
+    "checkout/coupons/validate",
+    { eventId, code: code.trim() },
+    couponValidationSchema,
+    { auth: true },
+  );
+  if (!result)
+    throw new ApiError(200, "Invalid API response", "INVALID_RESPONSE");
+  return result;
 }

@@ -29,12 +29,6 @@ export function CouponsModal({
   const resetToggle = toggle.reset;
 
   useEffect(() => {
-    resetToggle();
-    const timeoutId = window.setTimeout(() => setSuccessMessage(""), 0);
-    return () => window.clearTimeout(timeoutId);
-  }, [eventId, resetToggle]);
-
-  useEffect(() => {
     if (!successMessage) return;
     const timeoutId = window.setTimeout(() => setSuccessMessage(""), 4000);
     return () => window.clearTimeout(timeoutId);
