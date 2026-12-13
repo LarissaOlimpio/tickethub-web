@@ -79,8 +79,18 @@ async function request<T>(
   }
   if (response.status === 204 || schema === null) return;
   const parsed = schema.safeParse(payload);
-  if (!parsed.success)
-    throw new ApiError(response.status, "Invalid API response");
+  if (!parsed.success) {
+    if (import.meta.env.DEV)
+      console.error(
+        "Invalid API response",
+        parsed.error.issues.map(({ path, message }) => ({ path, message })),
+      );
+    throw new ApiError(
+      response.status,
+      "Invalid API response",
+      "INVALID_RESPONSE",
+    );
+  }
   return parsed.data;
 }
 export function apiGet<T>(
@@ -101,7 +111,7 @@ export function apiPost<T>(
 export function apiPut<T>(
   path: string,
   body: unknown,
-  schema: z.ZodType<T>,
+  schema: z.ZodType<T> | null,
   options: Options = {},
 ): Promise<T | void> {
   return request("PUT", path, schema, body, options);
@@ -109,7 +119,7 @@ export function apiPut<T>(
 export function apiPatch<T>(
   path: string,
   body: unknown,
-  schema: z.ZodType<T>,
+  schema: z.ZodType<T> | null,
   options: Options = {},
 ): Promise<T | void> {
   return request("PATCH", path, schema, body, options);

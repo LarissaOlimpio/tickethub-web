@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -111,6 +112,10 @@ export function CouponForm({
 }) {
   const schema = formSchema(coupon?.usedCount ?? 0);
   const mutation = useSaveCoupon(eventId);
+  const resetMutation = mutation.reset;
+  useEffect(() => {
+    resetMutation();
+  }, [eventId, coupon?.id, resetMutation]);
   const form = useForm<FormValues, unknown, CouponRequest>({
     resolver: zodResolver(schema),
     mode: "onTouched",
@@ -122,12 +127,19 @@ export function CouponForm({
       maxUses: coupon?.maxUses == null ? "" : String(coupon.maxUses),
     },
   });
-  const submit = (body: CouponRequest) =>
+  const submit = (body: CouponRequest) => {
+    mutation.reset();
     mutation.mutate(
       { couponId: coupon?.id, body },
       {
         onSuccess: onSaved,
         onError: (error) => {
+          if (error instanceof ApiError && error.status === 409) {
+            form.setError("code", {
+              message: "Este código de cupom já está em uso.",
+            });
+            return;
+          }
           if (error instanceof ApiError && error.fieldErrors) {
             for (const field of [
               "code",
@@ -143,17 +155,21 @@ export function CouponForm({
         },
       },
     );
+  };
 
   return (
     <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
-      {mutation.error && (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-        >
-          {getErrorMessage(mutation.error)}
-        </p>
-      )}
+      {mutation.error &&
+        !(
+          mutation.error instanceof ApiError && mutation.error.status === 409
+        ) && (
+          <p
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          >
+            {getErrorMessage(mutation.error)}
+          </p>
+        )}
       <TextField
         id="coupon-code"
         label="Código"
@@ -198,7 +214,10 @@ export function CouponForm({
       <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
         <button
           type="button"
-          onClick={onCancel}
+          onClick={() => {
+            mutation.reset();
+            onCancel();
+          }}
           className="rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50"
         >
           Voltar

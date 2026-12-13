@@ -21,6 +21,7 @@ export type EventDetail = EventDetailResponse & { batches: TicketBatch[] };
 export interface CouponValidation {
   code: string;
   percentOff: number;
+  validUntil: string;
 }
 export interface EventsFilters {
   q?: string;

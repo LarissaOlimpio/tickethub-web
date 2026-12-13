@@ -1,6 +1,22 @@
 import { z } from "zod";
 import { sessionUserSchema } from "@/features/auth/schemas";
 
+export function springPageSchema<T extends z.ZodType>(itemSchema: T) {
+  return z
+    .object({
+      content: z.array(itemSchema),
+      number: z.number().int(),
+      size: z.number().int(),
+      totalElements: z.number().int(),
+      totalPages: z.number().int(),
+      first: z.boolean(),
+      last: z.boolean(),
+      empty: z.boolean(),
+      numberOfElements: z.number().int(),
+    })
+    .passthrough();
+}
+
 export const authResponseSchema = z.object({
   token: z.string(),
   expiresAt: z.iso.datetime(),
@@ -16,6 +32,14 @@ export const problemSchema = z
     instance: z.string().optional(),
     code: z.string().optional(),
     errors: z.record(z.string(), z.string()).optional(),
+  })
+  .passthrough();
+
+export const couponValidationSchema = z
+  .object({
+    code: z.string(),
+    percentOff: z.number(),
+    validUntil: z.iso.datetime(),
   })
   .passthrough();
 

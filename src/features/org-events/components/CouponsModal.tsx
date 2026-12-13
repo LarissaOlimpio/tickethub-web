@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Pencil, Plus, TicketCheck, X } from "lucide-react";
 import type { Coupon } from "@/api/org-coupons";
@@ -23,8 +23,22 @@ export function CouponsModal({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [editing, setEditing] = useState<Coupon | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
   const query = useEventCoupons(eventId, true);
   const toggle = useToggleCoupon(eventId);
+  const resetToggle = toggle.reset;
+
+  useEffect(() => {
+    resetToggle();
+    const timeoutId = window.setTimeout(() => setSuccessMessage(""), 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [eventId, resetToggle]);
+
+  useEffect(() => {
+    if (!successMessage) return;
+    const timeoutId = window.setTimeout(() => setSuccessMessage(""), 4000);
+    return () => window.clearTimeout(timeoutId);
+  }, [successMessage]);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -32,6 +46,8 @@ export function CouponsModal({
   }, []);
 
   const close = () => {
+    toggle.reset();
+    setSuccessMessage("");
     dialogRef.current?.close();
     onClose();
   };
@@ -40,7 +56,11 @@ export function CouponsModal({
     <dialog
       ref={dialogRef}
       aria-labelledby="coupons-title"
-      onClose={onClose}
+      onClose={() => {
+        toggle.reset();
+        setSuccessMessage("");
+        onClose();
+      }}
       onClick={(event) => {
         if (event.target === event.currentTarget) close();
       }}
@@ -76,6 +96,8 @@ export function CouponsModal({
               <button
                 type="button"
                 onClick={() => {
+                  toggle.reset();
+                  setSuccessMessage("");
                   setShowForm(false);
                   setEditing(null);
                 }}
@@ -92,6 +114,11 @@ export function CouponsModal({
                 setEditing(null);
               }}
               onSaved={() => {
+                setSuccessMessage(
+                  editing
+                    ? "Cupom atualizado com sucesso"
+                    : "Cupom criado com sucesso",
+                );
                 setShowForm(false);
                 setEditing(null);
               }}
@@ -99,10 +126,20 @@ export function CouponsModal({
           </>
         ) : (
           <>
+            {successMessage && !query.isError && !toggle.error && (
+              <p
+                role="status"
+                className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800"
+              >
+                {successMessage}
+              </p>
+            )}
             <div className="mb-5 flex justify-end">
               <button
                 type="button"
                 onClick={() => {
+                  resetToggle();
+                  setSuccessMessage("");
                   setEditing(null);
                   setShowForm(true);
                 }}
@@ -138,13 +175,13 @@ export function CouponsModal({
                   Tentar novamente
                 </button>
               </div>
-            ) : query.data.content.length === 0 ? (
+            ) : query.data.items.length === 0 ? (
               <p className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-12 text-center text-slate-600">
-                Nenhum cupom neste evento
+                Nenhum cupom ainda
               </p>
             ) : (
               <ul className="space-y-3">
-                {query.data.content.map((coupon) => (
+                {query.data.items.map((coupon) => (
                   <li
                     key={coupon.id}
                     className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
@@ -174,7 +211,10 @@ export function CouponsModal({
                       {dateFormatter.format(new Date(coupon.validUntil))}
                     </p>
                     <p className="mt-1 text-sm text-slate-600">
-                      Usos: {coupon.usedCount}/{coupon.maxUses ?? "∞"}
+                      Usos:{" "}
+                      {coupon.maxUses === null
+                        ? "ilimitado"
+                        : `${coupon.usedCount} / ${coupon.maxUses}`}
                     </p>
                     {toggle.error && (
                       <p role="alert" className="mt-2 text-sm text-red-700">
@@ -185,6 +225,8 @@ export function CouponsModal({
                       <button
                         type="button"
                         onClick={() => {
+                          resetToggle();
+                          setSuccessMessage("");
                           setEditing(coupon);
                           setShowForm(true);
                         }}
@@ -196,12 +238,14 @@ export function CouponsModal({
                       <button
                         type="button"
                         disabled={toggle.isPending}
-                        onClick={() =>
+                        onClick={() => {
+                          resetToggle();
+                          setSuccessMessage("");
                           toggle.mutate({
                             couponId: coupon.id,
                             active: !coupon.active,
-                          })
-                        }
+                          });
+                        }}
                         className="rounded-lg border border-violet-700 px-3 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-50 disabled:opacity-50"
                       >
                         {coupon.active ? "Desativar" : "Ativar"}

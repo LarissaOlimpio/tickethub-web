@@ -7,6 +7,14 @@ export function getErrorMessage(error: unknown): string {
       : undefined;
   if (!apiError) return "Algo deu errado. Tente novamente.";
   switch (apiError.code) {
+    case "COUPON_INVALID":
+      return "Cupom inválido ou expirado";
+    case "INVALID_RESPONSE":
+      return "Recebemos uma resposta inesperada do servidor. Tente novamente.";
+    case "MALFORMED_REQUEST":
+      return "Não foi possível processar os dados enviados.";
+    case "FORBIDDEN":
+      return "Você não tem permissão para esta ação.";
     case "INVALID_CREDENTIALS":
       return "E-mail ou senha incorretos";
     case "EMAIL_ALREADY_EXISTS":
@@ -20,6 +28,9 @@ export function getErrorMessage(error: unknown): string {
     case "INTERNAL_ERROR":
       return "Ocorreu um erro inesperado. Tente novamente em instantes.";
   }
+  if (apiError.status === 403) return "Você não tem permissão para esta ação.";
+  if (apiError.status === 404) return "Não encontramos o que você procurava.";
+  if (apiError.status === 409) return "Já existe um registro com estes dados.";
   if (apiError.status === 400) return "Este link é inválido ou expirou";
   if (apiError.status === 0)
     return "Não foi possível conectar ao servidor. Tente novamente.";

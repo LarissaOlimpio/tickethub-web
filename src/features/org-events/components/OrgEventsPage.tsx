@@ -166,6 +166,7 @@ export function OrgEventsPage() {
       )}
       {couponsEvent && (
         <CouponsModal
+          key={couponsEvent.id}
           eventId={couponsEvent.id}
           eventTitle={couponsEvent.title}
           onClose={() => setCouponsEvent(null)}

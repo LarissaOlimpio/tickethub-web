@@ -1,15 +1,15 @@
+import * as http from "./coupons.http";
+import * as mock from "./coupons.mock";
 import type { CouponValidation } from "./types";
 
-export class CouponError extends Error {
-  constructor() {
-    super("Cupom inválido ou expirado");
-    this.name = "CouponError";
-  }
-}
+export type ValidateCouponInput = { eventId: string; code: string };
 
-export async function validateCoupon(code: string): Promise<CouponValidation> {
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  if (code.trim().toLocaleUpperCase("pt-BR") !== "CUPOM10")
-    throw new CouponError();
-  return { code: "CUPOM10", percentOff: 10 };
+const useMocks = import.meta.env.VITE_USE_MOCKS === "true";
+
+export function validateCoupon({
+  eventId,
+  code,
+}: ValidateCouponInput): Promise<CouponValidation> {
+  const input = { eventId, code: code.trim() };
+  return useMocks ? mock.validateCoupon(input) : http.validateCoupon(input);
 }

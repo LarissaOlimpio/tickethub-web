@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { ApiError } from "@/api/http";
 import type { CouponValidation, EventDetail, TicketBatch } from "@/api/types";
+import { getErrorMessage } from "@/lib/errors";
 import { useSession } from "@/features/auth/hooks/useSession";
 import { useValidateCoupon } from "../hooks/useValidateCoupon";
 import { BatchOption } from "./BatchOption";
@@ -22,19 +24,51 @@ export function TicketPicker({
   );
   const [quantity, setQuantity] = useState(1);
   const [coupon, setCoupon] = useState<CouponValidation | null>(null);
+  const [loginRequired, setLoginRequired] = useState(false);
   const [showPaymentNotice, setShowPaymentNotice] = useState(false);
   const couponMutation = useValidateCoupon();
   const couponError =
-    couponMutation.error instanceof Error ? couponMutation.error.message : null;
+    couponMutation.error instanceof ApiError &&
+    couponMutation.error.status === 401
+      ? null
+      : couponMutation.error
+        ? getErrorMessage(couponMutation.error)
+        : null;
   const soldOut = disabled || event.soldOut || availableBatches.length === 0;
   const maxQuantity = selectedBatch ? Math.min(selectedBatch.remaining, 6) : 1;
+  const clearCoupon = () => {
+    setCoupon(null);
+    setLoginRequired(false);
+    couponMutation.reset();
+  };
   const changeBatch = (batch: TicketBatch) => {
     setSelectedBatch(batch);
     setQuantity(1);
+    clearCoupon();
   };
   const applyCoupon = (code: string) => {
-    couponMutation.mutate(code, { onSuccess: (result) => setCoupon(result) });
+    if (!session) {
+      setLoginRequired(true);
+      couponMutation.reset();
+      return;
+    }
+    setLoginRequired(false);
+    couponMutation.mutate(
+      { eventId: event.id, code: code.trim() },
+      {
+        onSuccess: (result) => setCoupon(result),
+        onError: (error) => {
+          if (error instanceof ApiError && error.status === 401)
+            setLoginRequired(true);
+        },
+      },
+    );
   };
+  const couponMessage = loginRequired
+    ? "Entre na sua conta para aplicar um cupom."
+    : coupon
+      ? `Cupom ${coupon.code} aplicado: ${coupon.percentOff}% de desconto`
+      : couponError;
 
   return (
     <aside
@@ -64,23 +98,26 @@ export function TicketPicker({
             <QuantityStepper
               value={quantity}
               maximum={maxQuantity}
-              onChange={setQuantity}
+              onChange={(nextQuantity) => {
+                setQuantity(nextQuantity);
+                clearCoupon();
+              }}
             />
           )}
           <CouponField
+            key={event.id}
             busy={couponMutation.isPending}
             appliedCode={coupon?.code ?? null}
-            message={
-              coupon
-                ? `Cupom ${coupon.code} aplicado: ${coupon.percentOff}% de desconto`
-                : couponError
-            }
-            isError={Boolean(couponError)}
+            message={couponMessage}
+            isError={Boolean(couponError) || loginRequired}
             onApply={applyCoupon}
-            onRemove={() => {
-              setCoupon(null);
+            onRemove={clearCoupon}
+            onCodeChange={(code) => {
+              setLoginRequired(false);
+              if (coupon && code.trim() !== coupon.code) setCoupon(null);
               couponMutation.reset();
             }}
+            loginRedirect={`/events/${event.slug}`}
           />
           {selectedBatch && (
             <OrderSummary

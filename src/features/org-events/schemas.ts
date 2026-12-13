@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { springPageSchema } from "@/api/schemas";
 
 const organizerEventSchema = z
   .object({
@@ -21,15 +22,7 @@ const organizerEventSchema = z
   })
   .passthrough();
 
-export const organizerEventsPageSchema = z
-  .object({
-    content: z.array(organizerEventSchema),
-    totalElements: z.number().int(),
-    totalPages: z.number().int(),
-    number: z.number().int(),
-    size: z.number().int(),
-  })
-  .passthrough();
+export const organizerEventsPageSchema = springPageSchema(organizerEventSchema);
 
 export type OrganizerEvent = z.infer<typeof organizerEventSchema>;
 export type OrganizerEventsPage = z.infer<typeof organizerEventsPageSchema>;
