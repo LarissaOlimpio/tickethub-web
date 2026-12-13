@@ -4,6 +4,11 @@ Front-end for TicketHub, a ticketing platform built as a portfolio project. It c
 
 > **Under development:** public storefront, authentication, and organizer event and coupon management are available. See the roadmap below.
 
+
+https://github.com/user-attachments/assets/3c7b4fe8-905e-4623-bca8-e8116be5adfc
+
+
+
 ## Related repositories
 
 | Repository                                                 | Description                                                            |
