@@ -7,6 +7,9 @@ export function getErrorMessage(error: unknown): string {
       : undefined;
   if (!apiError) return "Algo deu errado. Tente novamente.";
   switch (apiError.code) {
+    case "ORGANIZATION_NOT_FOUND": return "Empresa não encontrada.";
+    case "ORGANIZATION_INVALID_STATE": return "Esta empresa já foi analisada.";
+    case "ORGANIZATION_NOT_APPROVED": return "Esta empresa ainda não foi aprovada.";
     case "COUPON_INVALID":
       return "Cupom inválido ou expirado";
     case "INVALID_RESPONSE":

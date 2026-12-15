@@ -13,6 +13,7 @@ React + TypeScript (Vite, strict mode), TanStack Router (file-based routing), Ta
 - NEVER use `any`. Prefer explicit types, generics or `unknown` with narrowing. Avoid unnecessary `as` casts.
 - Keep answers short: no long explanations. At the end, list only the files you created or changed.
 - Before finishing, run `pnpm build` and `pnpm lint` and fix every error.
+- The back-end (events-api) is a separate repository and is NOT accessible from this project. The source of truth for its contract is docs/api/openapi.json (an OpenAPI export; regenerate it from http://localhost:8080/v3/api-docs when the back-end changes) plus the error code list given in the task prompt. Do not open the whole file: extract only the paths and schemas you need with a short node script. Never guess an endpoint or field that is not in the contract: say it is missing.
 
 ## Language
 

@@ -12,11 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as PublicRouteImport } from './routes/_public'
 import { Route as OrgRouteImport } from './routes/org'
+import { Route as AuthAcceptInviteRouteImport } from './routes/_auth/accept-invite'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
+import { Route as PublicForOrganizersRouteImport } from './routes/_public/for-organizers'
 import { Route as OrgIndexRouteImport } from './routes/org/index'
 import { Route as OrgEventsRouteImport } from './routes/org/events'
 import { Route as PublicEventsSlugRouteImport } from './routes/_public/events/$slug'
@@ -33,6 +35,11 @@ const OrgRoute = OrgRouteImport.update({
   id: '/org',
   path: '/org',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthAcceptInviteRoute = AuthAcceptInviteRouteImport.update({
+  id: '/accept-invite',
+  path: '/accept-invite',
+  getParentRoute: () => AuthRoute,
 } as any)
 const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
   id: '/forgot-password',
@@ -59,6 +66,11 @@ const PublicIndexRoute = PublicIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PublicRoute,
 } as any)
+const PublicForOrganizersRoute = PublicForOrganizersRouteImport.update({
+  id: '/for-organizers',
+  path: '/for-organizers',
+  getParentRoute: () => PublicRoute,
+} as any)
 const OrgIndexRoute = OrgIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -78,20 +90,24 @@ const PublicEventsSlugRoute = PublicEventsSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/org': typeof OrgRouteWithChildren
+  '/accept-invite': typeof AuthAcceptInviteRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/signup': typeof AuthSignupRoute
+  '/for-organizers': typeof PublicForOrganizersRoute
   '/org/events': typeof OrgEventsRoute
   '/org/': typeof OrgIndexRoute
   '/events/$slug': typeof PublicEventsSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
+  '/accept-invite': typeof AuthAcceptInviteRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/signup': typeof AuthSignupRoute
+  '/for-organizers': typeof PublicForOrganizersRoute
   '/org/events': typeof OrgEventsRoute
   '/org': typeof OrgIndexRoute
   '/events/$slug': typeof PublicEventsSlugRoute
@@ -101,10 +117,12 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/_public': typeof PublicRouteWithChildren
   '/org': typeof OrgRouteWithChildren
+  '/_auth/accept-invite': typeof AuthAcceptInviteRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/reset-password': typeof AuthResetPasswordRoute
   '/_auth/signup': typeof AuthSignupRoute
+  '/_public/for-organizers': typeof PublicForOrganizersRoute
   '/org/events': typeof OrgEventsRoute
   '/_public/': typeof PublicIndexRoute
   '/org/': typeof OrgIndexRoute
@@ -115,20 +133,24 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/org'
+    | '/accept-invite'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
     | '/signup'
+    | '/for-organizers'
     | '/org/events'
     | '/org/'
     | '/events/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/accept-invite'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
     | '/signup'
+    | '/for-organizers'
     | '/org/events'
     | '/org'
     | '/events/$slug'
@@ -137,10 +159,12 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/_public'
     | '/org'
+    | '/_auth/accept-invite'
     | '/_auth/forgot-password'
     | '/_auth/login'
     | '/_auth/reset-password'
     | '/_auth/signup'
+    | '/_public/for-organizers'
     | '/org/events'
     | '/_public/'
     | '/org/'
@@ -175,6 +199,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/org'
       preLoaderRoute: typeof OrgRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_auth/accept-invite': {
+      id: '/_auth/accept-invite'
+      path: '/accept-invite'
+      fullPath: '/accept-invite'
+      preLoaderRoute: typeof AuthAcceptInviteRouteImport
+      parentRoute: typeof AuthRoute
     }
     '/_auth/forgot-password': {
       id: '/_auth/forgot-password'
@@ -211,6 +242,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicIndexRouteImport
       parentRoute: typeof PublicRoute
     }
+    '/_public/for-organizers': {
+      id: '/_public/for-organizers'
+      path: '/for-organizers'
+      fullPath: '/for-organizers'
+      preLoaderRoute: typeof PublicForOrganizersRouteImport
+      parentRoute: typeof PublicRoute
+    }
     '/org/': {
       id: '/org/'
       path: '/'
@@ -236,6 +274,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthRouteChildren {
+  AuthAcceptInviteRoute: typeof AuthAcceptInviteRoute
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
@@ -243,6 +282,7 @@ interface AuthRouteChildren {
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthAcceptInviteRoute: AuthAcceptInviteRoute,
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
@@ -252,11 +292,13 @@ const AuthRouteChildren: AuthRouteChildren = {
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 interface PublicRouteChildren {
+  PublicForOrganizersRoute: typeof PublicForOrganizersRoute
   PublicIndexRoute: typeof PublicIndexRoute
   PublicEventsSlugRoute: typeof PublicEventsSlugRoute
 }
 
 const PublicRouteChildren: PublicRouteChildren = {
+  PublicForOrganizersRoute: PublicForOrganizersRoute,
   PublicIndexRoute: PublicIndexRoute,
   PublicEventsSlugRoute: PublicEventsSlugRoute,
 }

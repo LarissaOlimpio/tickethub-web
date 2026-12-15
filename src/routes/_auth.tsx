@@ -3,8 +3,8 @@ import { AuthLayout } from "@/components/layout/AuthLayout";
 import { getSession } from "@/features/auth/lib/sessionStore";
 
 export const Route = createFileRoute("/_auth")({
-  beforeLoad: () => {
-    if (getSession()) throw redirect({ to: "/" });
+  beforeLoad: ({ location }) => {
+    if (getSession() && location.pathname !== "/accept-invite") throw redirect({ to: "/" });
   },
   component: AuthLayout,
 });

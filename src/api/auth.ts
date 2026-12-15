@@ -1,5 +1,5 @@
 import { apiGet, apiPost } from "./http";
-import { authResponseSchema, meSchema } from "./schemas";
+import { authResponseSchema, invitationPreviewSchema, meSchema } from "./schemas";
 import type {
   AuthResponse,
   LoginInput,
@@ -26,3 +26,6 @@ export async function resetPassword(input: {
 
 export const getMe = () =>
   apiGet("/auth/me", meSchema, { auth: true }) as Promise<SessionUser>;
+
+export const previewInvitation = (token: string) => apiPost("/auth/invitations/preview", { token }, invitationPreviewSchema) as Promise<{ organizationName: string; inviteeName: string; email: string }>;
+export const acceptInvitation = (input: { token: string; password: string }) => apiPost("/auth/accept-invite", input, authResponseSchema) as Promise<AuthResponse>;

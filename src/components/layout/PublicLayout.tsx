@@ -29,6 +29,7 @@ export function PublicLayout() {
             >
               Eventos
             </Link>
+            {(!session || session.role === "CUSTOMER") && <Link to="/for-organizers" className="text-sm font-semibold text-slate-700 hover:text-violet-700 focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-700">Para organizadores</Link>}
             {session ? (
               <div className="flex items-center gap-3 text-sm text-slate-700">
                 <p>

@@ -26,6 +26,7 @@ export const signupSchema = z.object({
 });
 
 export const forgotPasswordSchema = z.object({ email: emailSchema });
+export const acceptInviteSchema = z.object({ password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres").max(72, "A senha deve ter no máximo 72 caracteres") });
 
 export const sessionUserSchema = z.object({
   id: z.string(),
@@ -33,6 +34,7 @@ export const sessionUserSchema = z.object({
   email: z.email(),
   role: z.enum(["CUSTOMER", "ORGANIZER", "ADMIN"]),
   organizationId: z.string().nullable().optional(),
+  organizationName: z.string().nullable().optional(),
 });
 export const authResponseSchema = z.object({
   token: z.string(),

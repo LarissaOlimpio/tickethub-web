@@ -23,6 +23,7 @@ export const authResponseSchema = z.object({
   user: sessionUserSchema,
 });
 export const meSchema = sessionUserSchema;
+export const invitationPreviewSchema = z.object({ organizationName: z.string(), inviteeName: z.string(), email: z.string() });
 export const problemSchema = z
   .object({
     type: z.string().optional(),
