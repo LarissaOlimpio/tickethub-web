@@ -1375,7 +1375,16 @@
           "eventsCount": { "type": "integer", "format": "int64" },
           "upcomingEventsCount": { "type": "integer", "format": "int64" },
           "organizersCount": { "type": "integer", "format": "int64" }
-        }
+        },
+        "required": [
+          "createdAt",
+          "eventsCount",
+          "id",
+          "name",
+          "organizersCount",
+          "status",
+          "upcomingEventsCount"
+        ]
       },
       "UserRoleRequestDTO": {
         "type": "object",
@@ -1425,8 +1434,8 @@
           "offset": { "type": "integer", "format": "int64" },
           "paged": { "type": "boolean" },
           "sort": { "$ref": "#/components/schemas/SortObject" },
-          "pageSize": { "type": "integer", "format": "int32" },
           "pageNumber": { "type": "integer", "format": "int32" },
+          "pageSize": { "type": "integer", "format": "int32" },
           "unpaged": { "type": "boolean" }
         }
       },
@@ -1454,7 +1463,16 @@
           "startsAt": { "type": "string", "format": "date-time" },
           "minPriceCents": { "type": "integer", "format": "int64" },
           "soldOut": { "type": "boolean" }
-        }
+        },
+        "required": [
+          "category",
+          "id",
+          "remote",
+          "slug",
+          "soldOut",
+          "startsAt",
+          "title"
+        ]
       },
       "PageResponseEventSummaryDTO": {
         "type": "object",
@@ -1478,7 +1496,8 @@
           "priceCents": { "type": "integer", "format": "int64" },
           "remaining": { "type": "integer", "format": "int32" },
           "soldOut": { "type": "boolean" }
-        }
+        },
+        "required": ["id", "name", "priceCents", "remaining", "soldOut"]
       },
       "EventPublicDetailDTO": {
         "type": "object",
@@ -1501,7 +1520,19 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/Batch" }
           }
-        }
+        },
+        "required": [
+          "batches",
+          "category",
+          "description",
+          "id",
+          "remote",
+          "slug",
+          "soldOut",
+          "startsAt",
+          "status",
+          "title"
+        ]
       },
       "PublicAddress": {
         "type": "object",
@@ -1589,7 +1620,8 @@
           "email": { "type": "string" },
           "expiresAt": { "type": "string", "format": "date-time" },
           "status": { "type": "string" }
-        }
+        },
+        "required": ["email", "expiresAt", "status"]
       },
       "OrganizationDetailDTO": {
         "type": "object",
@@ -1613,7 +1645,17 @@
             "items": { "$ref": "#/components/schemas/OrganizerDTO" }
           },
           "invitation": { "$ref": "#/components/schemas/InvitationDTO" }
-        }
+        },
+        "required": [
+          "createdAt",
+          "eventsCount",
+          "id",
+          "name",
+          "organizers",
+          "organizersCount",
+          "status",
+          "upcomingEventsCount"
+        ]
       },
       "OrganizerDTO": {
         "type": "object",
@@ -1621,7 +1663,8 @@
           "id": { "type": "string", "format": "uuid" },
           "name": { "type": "string" },
           "email": { "type": "string" }
-        }
+        },
+        "required": ["email", "id", "name"]
       },
       "AdminEventDTO": {
         "type": "object",
@@ -1641,7 +1684,17 @@
             "type": "string",
             "enum": ["DRAFT", "PUBLISHED"]
           }
-        }
+        },
+        "required": [
+          "category",
+          "id",
+          "publicationStatus",
+          "remote",
+          "slug",
+          "startsAt",
+          "status",
+          "title"
+        ]
       },
       "PageResponseAdminEventDTO": {
         "type": "object",
