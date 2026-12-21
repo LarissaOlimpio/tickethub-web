@@ -36,16 +36,29 @@ React + TypeScript (Vite, strict mode), TanStack Router (file-based routing), Ta
 - Auth token handling is isolated in src/features/auth/lib/sessionStore.ts and src/api/http.ts. The token is kept in localStorage until it can be replaced by an httpOnly cookie issued by the back-end. Never read or write the token anywhere else and never log it.
 - API errors are RFC 7807 problem+json with a stable "code" field. User-facing messages are derived from the code, in Brazilian Portuguese; never show the back-end "detail" or "errors" text to users.
 
-## Routes (owned by me)
-
-- Public layout `_public`: `/` (event catalog, home page), `/events/$slug` (event details), `/login`, `/signup`, `/for-organizers`.
-- `/account/*` (CUSTOMER, ORGANIZER, ADMIN), `/org/*` (ORGANIZER, ADMIN), `/admin/*` (ADMIN).
-- Roles: CUSTOMER, ORGANIZER, ADMIN. Guards are only a UX concern; real authorization will be enforced by the back-end.
-- Layout files sit next to their folder (`org.tsx` + `org/`), never as `route.tsx` inside the folder.
-
 ## UI
 
 - Mobile-first, responsive, accessible (labels, visible focus, aria-live where content updates).
 - Currency formatted with `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`; dates with `Intl.DateTimeFormat('pt-BR')`.
 - Every list has loading (skeleton), empty and error (with retry) states.
 - No external images; use gradients or CSS shapes as placeholders.
+
+## Routes (owned by me) and roles
+
+- Public layout `_public`: `/` (event catalog, home page), `/events/$slug` (event details), `/login`, `/signup`, `/for-organizers`.
+- `/account/*` (CUSTOMER, ORGANIZER, ADMIN), `/org/*` (ORGANIZER, ADMIN), `/admin/*` (ADMIN).
+- Layout files sit next to their folder (`org.tsx` + `org/`), never as `route.tsx` inside the folder.
+- Public: /, /events/$slug, /for-organizers. Auth screens (_auth): /login, /signup, /forgot-password, /reset-password, /accept-invite. Organizer: /org/*. Admin: /admin/organizations and /admin/organizations/$organizationId.
+- getHomeForRole (src/lib/roles.ts) decides the landing page after login (CUSTOMER "/", ORGANIZER "/org/events", ADMIN "/admin/organizations"). Guards use requireRole; real authorization lives in the back-end.
+
+## API and data
+
+- The project has no mock mode: every module in src/api calls the real back-end. The only fabricated data is the temporary ticket batch in src/features/events/lib/temporaryBatches.ts (until the batches endpoint is integrated).
+- Zod schemas follow docs/api/openapi.json: fields marked nullable there are nullable here and the rest is strict. At the API boundary, map the back-end pages (Spring Page "content/number" or PageResponse "items/page") to the internal { items, page, size, totalElements, totalPages, last }.
+- Error handling: getErrorMessage (src/lib/errors.ts) maps the back-end "code" to Portuguese messages; never show the back-end "detail" or "errors" text. A failed response parse is an ApiError INVALID_RESPONSE, and in development the Zod issues are logged to the console (never tokens).
+
+## UI conventions
+
+- Mutation feedback: reset the mutation state when a form opens or a modal closes; success banners disappear by themselves and never coexist with error banners; 409 duplicates become field errors.
+- The coupons modal is shared (src/features/coupons) by the organizer area and the admin organization detail page.
+- Money is integer cents; format with Intl pt-BR BRL.

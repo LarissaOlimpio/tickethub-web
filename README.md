@@ -2,12 +2,9 @@
 
 Front-end for TicketHub, a ticketing platform built as a portfolio project. It consumes the [events-api](https://github.com/LarissaOlimpio/events-api) Spring Boot back-end.
 
-> **Under development:** public storefront, authentication, and organizer event and coupon management are available. See the roadmap below.
-
+> Current status: public storefront, authentication, organizer onboarding, organizer area (events and coupons) and an admin panel to review organizations. See the [roadmap](#roadmap).
 
 https://github.com/user-attachments/assets/3c7b4fe8-905e-4623-bca8-e8116be5adfc
-
-
 
 ## Related repositories
 
@@ -58,13 +55,17 @@ src/
 
 ## Routes
 
-| Path                                                       | Page                                                 | Access           |
-| ---------------------------------------------------------- | ---------------------------------------------------- | ---------------- |
-| `/`                                                        | Storefront with search, filters, and event cards     | Public           |
-| `/events/$slug`                                            | Event details, ticket batches, and coupon validation | Public           |
-| `/login`, `/signup`, `/forgot-password`, `/reset-password` | Authentication                                       | Guests only      |
-| `/org`                                                     | Organizer layout                                     | ORGANIZER, ADMIN |
-| `/org/events`                                              | Organization events and coupon management            | ORGANIZER, ADMIN |
+| Path                                                       | Page                                                                   | Access                |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------- |
+| `/`                                                        | Storefront with search, filters, and event cards                       | Public                |
+| `/events/$slug`                                            | Event details, ticket batches, and coupon validation                   | Public                |
+| `/login`, `/signup`, `/forgot-password`, `/reset-password` | Authentication                                                         | Guests only           |
+| `/org`                                                     | Organizer layout                                                       | ORGANIZER, ADMIN      |
+| `/org/events`                                              | Organization events and coupon management                              | ORGANIZER, ADMIN      |
+| `/for-organizers`                                          | Company registration form                                              | Public                |
+| `/accept-invite`                                           | Accepts an invitation and creates the organizer password               | Public (with a token) |
+| `/admin/organizations`                                     | Organizations list with status tabs, search and approve/reject actions | ADMIN                 |
+| `/admin/organizations/$organizationId`                     | Organization detail: invitation, organizers, events and coupons        | ADMIN                 |
 
 Route guards use `requireRole` in `beforeLoad`. Back-end authorization remains authoritative.
 
@@ -94,18 +95,40 @@ Endpoints include `GET /api/event`, `GET|POST /api/coupon/event/{eventId}`, `PUT
 
 This project uses [OpenAI Codex CLI](https://github.com/openai/codex). See [AGENTS.md](AGENTS.md) for the agent's working rules.
 
-## Roadmap
+## Organizer onboarding
 
-- [x] Public storefront, event details, login, sign up, and password reset
-- [x] Role-based route guards and organizer layout
-- [x] Organizer event list and coupon management
-- [ ] Create and edit events, ticket batches, and publishing actions
-- [ ] Organization registration, invite acceptance, and admin approval
-- [ ] Customer checkout, reservation countdown, and QR Code tickets
-- [ ] Automated tests, Storybook, and deployment
+1. A company fills the public form at `/for-organizers`; the organization is created as `PENDING`.
+2. An admin approves or rejects it at `/admin/organizations`. Approval sends an invitation email to the contact.
+3. The contact opens `/accept-invite?token=...`, chooses a password and lands logged in at `/org/events`.
+4. Organizers manage events and coupons of their own organization only; admins can see every organization's events
+   and coupons separately.
 
-## Known Caveats
+In development, read the invitation email in the local inbox (Mailpit, http://localhost:8025) or, with the default
+configuration, in the back-end console. See the [events-api](https://github.com/LarissaOlimpio/events-api) README.
 
-- Token remains in `localStorage` until an httpOnly cookie flow is available.
-- Ticket batches are temporary until the back-end provides a batches endpoint.
-- No automated tests or CI pipeline are configured on the front-end yet.
+## API contract
+
+The back-end is a separate repository. The contract used by this project is exported to `docs/api/openapi.json`;
+regenerate it with the back-end running:
+
+```powershell
+Invoke-WebRequest -Uri http://localhost:8080/v3/api-docs -OutFile docs/api/openapi.json
+```
+
+### Roadmap (replace)
+
+- [x] Public storefront, event details by slug, login, sign up and password reset
+- [x] Role-based route guards, organizer layout, event list and coupon management
+- [x] Real coupon validation on the event page
+- [x] Organization registration, invitation acceptance and admin approval
+- [x] Admin panel with events and coupons separated by organization
+- [ ] Real ticket batches on the event page and create/edit events (with batches and publication)
+- [ ] Customer area: checkout, timed reservation countdown, QR Code tickets
+- [ ] Testing (Vitest, Playwright), Storybook and deployment
+
+### Known Caveats (replace)
+
+- Token stored in `localStorage` (XSS risk); migration to an `HttpOnly` cookie is planned.
+- Ticket batches on the event page are still generated by the front-end (`temporaryBatches.ts`).
+- Invitation emails are only readable locally (console or Mailpit).
+- No automated tests or CI pipeline on the front-end yet.
