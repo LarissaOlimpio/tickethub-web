@@ -9,6 +9,12 @@ export function hasAnyRole(
   return Boolean(user && roles.includes(user.role));
 }
 
+export function getHomeForRole(role: Role): "/" | "/org/events" | "/admin/organizations" {
+  if (role === "ADMIN") return "/admin/organizations";
+  if (role === "ORGANIZER") return "/org/events";
+  return "/";
+}
+
 export function requireRole(allowedRoles: Role[], currentPath: string): void {
   const session = getSession();
   if (!session)

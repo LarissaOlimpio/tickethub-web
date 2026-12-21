@@ -9,6 +9,7 @@ import { signupSchema } from "../schemas";
 import { useRegister } from "../hooks/useRegister";
 import { ApiError } from "@/api/http";
 import { getErrorMessage } from "@/lib/errors";
+import { getHomeForRole } from "@/lib/roles";
 
 export function SignupForm() {
   const { redirect } = useSearch({ from: "/_auth/signup" });
@@ -26,9 +27,9 @@ export function SignupForm() {
   const onSubmit = (values: z.output<typeof signupSchema>) => {
     if (mutation.isPending) return;
     mutation.mutate(values, {
-      onSuccess: () => {
+      onSuccess: (session) => {
         if (redirect) router.history.push(redirect);
-        else void router.navigate({ to: "/" });
+        else void router.navigate({ to: getHomeForRole(session.user.role) });
       },
       onError: (error) => {
         if (

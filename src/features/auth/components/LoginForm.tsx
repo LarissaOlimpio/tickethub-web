@@ -7,7 +7,7 @@ import { TextField } from "@/components/ui/TextField";
 import { PasswordField } from "@/components/ui/PasswordField";
 import { loginSchema } from "../schemas";
 import { useLogin } from "../hooks/useLogin";
-import { hasAnyRole } from "@/lib/roles";
+import { getHomeForRole } from "@/lib/roles";
 
 export function LoginForm() {
   const { redirect } = useSearch({ from: "/_auth/login" });
@@ -28,11 +28,7 @@ export function LoginForm() {
       onSuccess: (session) => {
         if (redirect) router.history.push(redirect);
         else
-          void router.navigate({
-            to: hasAnyRole(session.user, ["ORGANIZER", "ADMIN"])
-              ? "/org/events"
-              : "/",
-          });
+          void router.navigate({ to: getHomeForRole(session.user.role) });
       },
     });
   };

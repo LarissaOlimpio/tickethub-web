@@ -167,7 +167,7 @@ export function CouponForm({
             role="alert"
             className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
           >
-            {getErrorMessage(mutation.error)}
+            {mutation.error instanceof ApiError && mutation.error.code === "ORGANIZATION_NOT_APPROVED" ? "Esta empresa ainda não foi aprovada." : getErrorMessage(mutation.error)}
           </p>
         )}
       <TextField

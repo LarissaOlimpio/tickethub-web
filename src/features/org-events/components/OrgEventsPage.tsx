@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Tag } from "lucide-react";
 import { ApiError } from "@/api/http";
 import { getErrorMessage } from "@/lib/errors";
 import { useOrganizerEvents } from "../hooks/useOrganizerEvents";
-import { CouponsModal } from "./CouponsModal";
+import { CouponsModal } from "@/features/coupons/components/CouponsModal";
 
 const categoryLabels = {
   MUSIC: "Música",

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as PublicRouteImport } from './routes/_public'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as OrgRouteImport } from './routes/org'
 import { Route as AuthAcceptInviteRouteImport } from './routes/_auth/accept-invite'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
@@ -19,9 +20,12 @@ import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-pass
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as PublicForOrganizersRouteImport } from './routes/_public/for-organizers'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as OrgIndexRouteImport } from './routes/org/index'
 import { Route as OrgEventsRouteImport } from './routes/org/events'
 import { Route as PublicEventsSlugRouteImport } from './routes/_public/events/$slug'
+import { Route as AdminOrganizationsIndexRouteImport } from './routes/admin/organizations/index'
+import { Route as AdminOrganizationsOrganizationIdRouteImport } from './routes/admin/organizations/$organizationId'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
@@ -29,6 +33,11 @@ const AuthRoute = AuthRouteImport.update({
 } as any)
 const PublicRoute = PublicRouteImport.update({
   id: '/_public',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrgRoute = OrgRouteImport.update({
@@ -71,6 +80,11 @@ const PublicForOrganizersRoute = PublicForOrganizersRouteImport.update({
   path: '/for-organizers',
   getParentRoute: () => PublicRoute,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const OrgIndexRoute = OrgIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -86,9 +100,21 @@ const PublicEventsSlugRoute = PublicEventsSlugRouteImport.update({
   path: '/events/$slug',
   getParentRoute: () => PublicRoute,
 } as any)
+const AdminOrganizationsIndexRoute = AdminOrganizationsIndexRouteImport.update({
+  id: '/organizations/',
+  path: '/organizations/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOrganizationsOrganizationIdRoute =
+  AdminOrganizationsOrganizationIdRouteImport.update({
+    id: '/organizations/$organizationId',
+    path: '/organizations/$organizationId',
+    getParentRoute: () => AdminRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/org': typeof OrgRouteWithChildren
   '/accept-invite': typeof AuthAcceptInviteRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
@@ -97,8 +123,11 @@ export interface FileRoutesByFullPath {
   '/signup': typeof AuthSignupRoute
   '/for-organizers': typeof PublicForOrganizersRoute
   '/org/events': typeof OrgEventsRoute
+  '/admin/': typeof AdminIndexRoute
   '/org/': typeof OrgIndexRoute
   '/events/$slug': typeof PublicEventsSlugRoute
+  '/admin/organizations/$organizationId': typeof AdminOrganizationsOrganizationIdRoute
+  '/admin/organizations/': typeof AdminOrganizationsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
@@ -109,13 +138,17 @@ export interface FileRoutesByTo {
   '/signup': typeof AuthSignupRoute
   '/for-organizers': typeof PublicForOrganizersRoute
   '/org/events': typeof OrgEventsRoute
+  '/admin': typeof AdminIndexRoute
   '/org': typeof OrgIndexRoute
   '/events/$slug': typeof PublicEventsSlugRoute
+  '/admin/organizations/$organizationId': typeof AdminOrganizationsOrganizationIdRoute
+  '/admin/organizations': typeof AdminOrganizationsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_auth': typeof AuthRouteWithChildren
   '/_public': typeof PublicRouteWithChildren
+  '/admin': typeof AdminRouteWithChildren
   '/org': typeof OrgRouteWithChildren
   '/_auth/accept-invite': typeof AuthAcceptInviteRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
@@ -125,13 +158,17 @@ export interface FileRoutesById {
   '/_public/for-organizers': typeof PublicForOrganizersRoute
   '/org/events': typeof OrgEventsRoute
   '/_public/': typeof PublicIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/org/': typeof OrgIndexRoute
   '/_public/events/$slug': typeof PublicEventsSlugRoute
+  '/admin/organizations/$organizationId': typeof AdminOrganizationsOrganizationIdRoute
+  '/admin/organizations/': typeof AdminOrganizationsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/org'
     | '/accept-invite'
     | '/forgot-password'
@@ -140,8 +177,11 @@ export interface FileRouteTypes {
     | '/signup'
     | '/for-organizers'
     | '/org/events'
+    | '/admin/'
     | '/org/'
     | '/events/$slug'
+    | '/admin/organizations/$organizationId'
+    | '/admin/organizations/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -152,12 +192,16 @@ export interface FileRouteTypes {
     | '/signup'
     | '/for-organizers'
     | '/org/events'
+    | '/admin'
     | '/org'
     | '/events/$slug'
+    | '/admin/organizations/$organizationId'
+    | '/admin/organizations'
   id:
     | '__root__'
     | '/_auth'
     | '/_public'
+    | '/admin'
     | '/org'
     | '/_auth/accept-invite'
     | '/_auth/forgot-password'
@@ -167,13 +211,17 @@ export interface FileRouteTypes {
     | '/_public/for-organizers'
     | '/org/events'
     | '/_public/'
+    | '/admin/'
     | '/org/'
     | '/_public/events/$slug'
+    | '/admin/organizations/$organizationId'
+    | '/admin/organizations/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   PublicRoute: typeof PublicRouteWithChildren
+  AdminRoute: typeof AdminRouteWithChildren
   OrgRoute: typeof OrgRouteWithChildren
 }
 
@@ -191,6 +239,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof PublicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/org': {
@@ -249,6 +304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicForOrganizersRouteImport
       parentRoute: typeof PublicRoute
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/org/': {
       id: '/org/'
       path: '/'
@@ -269,6 +331,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/events/$slug'
       preLoaderRoute: typeof PublicEventsSlugRouteImport
       parentRoute: typeof PublicRoute
+    }
+    '/admin/organizations/': {
+      id: '/admin/organizations/'
+      path: '/organizations'
+      fullPath: '/admin/organizations/'
+      preLoaderRoute: typeof AdminOrganizationsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/organizations/$organizationId': {
+      id: '/admin/organizations/$organizationId'
+      path: '/organizations/$organizationId'
+      fullPath: '/admin/organizations/$organizationId'
+      preLoaderRoute: typeof AdminOrganizationsOrganizationIdRouteImport
+      parentRoute: typeof AdminRoute
     }
   }
 }
@@ -306,6 +382,20 @@ const PublicRouteChildren: PublicRouteChildren = {
 const PublicRouteWithChildren =
   PublicRoute._addFileChildren(PublicRouteChildren)
 
+interface AdminRouteChildren {
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminOrganizationsOrganizationIdRoute: typeof AdminOrganizationsOrganizationIdRoute
+  AdminOrganizationsIndexRoute: typeof AdminOrganizationsIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminIndexRoute: AdminIndexRoute,
+  AdminOrganizationsOrganizationIdRoute: AdminOrganizationsOrganizationIdRoute,
+  AdminOrganizationsIndexRoute: AdminOrganizationsIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 interface OrgRouteChildren {
   OrgEventsRoute: typeof OrgEventsRoute
   OrgIndexRoute: typeof OrgIndexRoute
@@ -321,6 +411,7 @@ const OrgRouteWithChildren = OrgRoute._addFileChildren(OrgRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   PublicRoute: PublicRouteWithChildren,
+  AdminRoute: AdminRouteWithChildren,
   OrgRoute: OrgRouteWithChildren,
 }
 export const routeTree = rootRouteImport
