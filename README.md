@@ -6,6 +6,16 @@ Front-end for TicketHub, a ticketing platform built as a portfolio project. It c
 
 https://github.com/user-attachments/assets/3c7b4fe8-905e-4623-bca8-e8116be5adfc
 
+## Admin panel under construction
+
+
+
+
+https://github.com/user-attachments/assets/92b692d4-6bf9-4870-b00e-a7ca0d9c1bb2
+
+
+
+
 ## Related repositories
 
 | Repository                                                 | Description                                                            |
